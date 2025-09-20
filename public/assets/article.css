@@ -1,0 +1,105 @@
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Italic.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --fg: #e6edf3;
+  --muted: #8b949e;
+  --border: #30363d;
+  --border-soft: #21262d;
+  --surface: #161b22;
+  --surface-soft: #1c2128;
+  --inline-code: #343942;
+  --link: #4493f8;
+  --danger: #f85149;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #ffffff;
+  --fg: #1f2328;
+  --muted: #57606a;
+  --border: #d8dee4;
+  --border-soft: #eaeef2;
+  --surface: #f6f8fa;
+  --surface-soft: #fbfcfd;
+  --inline-code: #f0f1f3;
+  --link: #0969da;
+  --danger: #cf222e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 28px;
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMonoNL Nerd Font", "Noto Sans Mono CJK SC", monospace;
+  font-size: 16px; line-height: 1.65; color: var(--fg); background: var(--bg);
+}
+h1, h2, h3, h4 { line-height: 1.3; margin: 1.4em 0 .6em; font-weight: 600; }
+h1 { font-size: 1.7em; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+h2 { font-size: 1.35em; border-bottom: 1px solid var(--border-soft); padding-bottom: .25em; }
+h3 { font-size: 1.15em; }
+h4 { font-size: 1em; }
+p, ul, ol, blockquote, pre, table { margin: .8em 0; }
+ul, ol { padding-left: 2em; }
+li + li { margin-top: .2em; }
+code {
+  font-family: inherit;
+  font-size: .88em; background: var(--inline-code); padding: .15em .35em; border-radius: 4px;
+}
+pre {
+  font-family: inherit;
+  background: var(--surface); padding: 12px 14px; border-radius: 6px;
+  overflow-x: auto; border: 1px solid var(--border);
+}
+pre code { background: none; padding: 0; font-size: .86em; }
+blockquote {
+  margin-left: 0; padding: 0 1em; color: var(--muted);
+  border-left: 4px solid var(--border); background: var(--surface);
+}
+table { border-collapse: collapse; display: block; overflow-x: auto; width: max-content; max-width: 100%; }
+th, td { border: 1px solid var(--border); padding: 6px 12px; }
+th { background: var(--surface); font-weight: 600; }
+tr:nth-child(2n) td { background: var(--surface-soft); }
+hr { border: none; border-top: 1px solid var(--border); margin: 1.6em 0; }
+a { color: var(--link); }
+img { max-width: 100%; height: auto; }
+.katex { font-size: 1.1em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+/* [^1] 脚注: 上标角标点回文末定义, 回退箭头点回原位. 分隔线由 section 的 border-top 给,
+   插件自带的那条 hr 就不重复画了 */
+.footnotes-sep { display: none; }
+.footnotes { border-top: 1px solid var(--border); margin-top: 2.2em; padding-top: .6em; font-size: .9em; color: var(--muted); }
+.footnotes-list { padding-left: 1.6em; }
+.footnote-item p { margin: .4em 0; }
+.footnote-ref { font-size: .8em; line-height: 1; margin-left: .1em; }
+.footnote-ref a { text-decoration: none; }
+.footnote-backref { text-decoration: none; margin-left: .3em; }
+
+#content { max-width: 900px; margin: 0 auto; }
+.hljs { background: transparent; padding: 0; }
+.nav {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1em;
+  max-width: 900px; margin: 0 auto;
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMonoNL Nerd Font", "Noto Sans Mono CJK SC", monospace;
+  font-size: 16px; color: #000;
+}
+.nav-left, .nav-right { display: block; }
+.nav-right { margin-left: auto; text-align: right; }
+:root[data-theme="dark"] .nav { color: var(--fg); }
+.nav a, .nav a:visited { color: #0000ee; }
+:root[data-theme="dark"] .nav a, :root[data-theme="dark"] .nav a:visited { color: #8ab4f8; }
+hr.sep { border: 0; border-top: 1px solid #000; max-width: 900px; margin: .5em auto; }
+:root[data-theme="dark"] hr.sep { border-top-color: #666; }

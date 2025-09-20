@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>雨</title>
+<link rel="stylesheet" href="/katex/katex.min.css">
+<link rel="stylesheet" href="/assets/hljs-light.css" id="hljs-light" media="all">
+<link rel="stylesheet" href="/assets/hljs-dark.css" id="hljs-dark" media="not all">
+<link rel="stylesheet" href="/assets/article.css?v=3ierkus7m76dv">
+</head>
+<body>
+<nav class="nav"><span class="nav-left">Up: <a href="/life/文章/">文章</a> &nbsp; <a href="/life/">Index</a></span><span class="nav-right"><a href="/search/">[search]</a> <a href="#" id="theme-toggle">[dark]</a></span></nav>
+<hr class="sep">
+<article id="content"><p>其实是雨停，下雨已经被描写过很多了，雨刚刚停止的小城市里，又别有一番趣味。初秋雨后的城市是清爽的，一阵阵空气不用吹过来，而是沁过来，就让人知道真是“空山新雨后，天气晚来秋”。我的房间临着一条小巷，用不着出门，看着窗户框起的灰色天空，就可以听见剩余雨水有节律地嘟嘟地掉在地上，伴随着不时经过的汽车，电瓶车带起的水花声，三轮车上的叫卖声，把一切雨后的记忆都串起来了。上学时候的雨，乡下的雨…</p>
+<p>（叫卖的人也会写作吗？大家都应该吧！即使是为自己而写）。</p>
+<p>城市中，雨样的灯，灯样的雨。街区，生活，凌乱，雨。
+世界被点和面地折射，反射。涟漪，是眼睛在观察吗？</p>
+<p>5月8日。杭州暴雨如注。慌乱下的真实。共用一把伞行走雨中。在地铁口一边惊叹于雨势一边向朋友电话求助。</p>
+<p>下雨是布景。雨滴就是精灵，即使独自一人，有了它们沙沙的对话，也觉得不孤单。有雨就有风，雨中的风凉爽而温润，不狂暴而是知趣地一阵阵吹过来。</p>
+<p>火车上的时间令人着迷。时间碎片，在时间之外。</p>
+<p>偶尔的雷电让人看清远山的轮廓。</p>
+</article>
+<hr class="sep">
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const dark = document.getElementById("hljs-dark");
+  const light = document.getElementById("hljs-light");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (dark && light) {
+      dark.media = theme === "dark" ? "all" : "not all";
+      light.media = theme === "light" ? "all" : "not all";
+    }
+    if (btn) btn.textContent = theme === "dark" ? "[light]" : "[dark]";
+    try { localStorage.setItem("site-theme", theme); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  apply(saved === "dark" || saved === "light" ? saved : root.dataset.theme);
+  btn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>

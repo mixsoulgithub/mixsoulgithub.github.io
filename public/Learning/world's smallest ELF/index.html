@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>README</title>
+<link rel="stylesheet" href="/katex/katex.min.css">
+<link rel="stylesheet" href="/assets/hljs-light.css" id="hljs-light" media="all">
+<link rel="stylesheet" href="/assets/hljs-dark.css" id="hljs-dark" media="not all">
+<link rel="stylesheet" href="/assets/article.css?v=3ierkus7m76dv">
+</head>
+<body>
+<nav class="nav"><span class="nav-left">Up: <a href="/Learning/">Learning</a> &nbsp; <a href="/">Index</a></span><span class="nav-right"><a href="/search/">[search]</a> <a href="#" id="theme-toggle">[dark]</a></span></nav>
+<hr class="sep">
+<article id="content"><pre><code class="hljs">ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+  Version:                           0x1
+  Entry point address:               0x400078
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          0 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         1
+  Size of section headers:           0 (bytes)
+  Number of section headers:         0
+  Section header string table index: 0
+
+There are no sections in this file.
+
+There are no section groups in this file.
+
+There is no dynamic section in this file.
+
+There are no relocations in this file.
+
+No processor specific unwind information to decode
+
+Dynamic symbol information is not available for displaying symbols.
+
+No version information found in this file.
+
+There is no GOT section in this file.
+
+</code></pre>
+<pre><code class="hljs">Program Headers:
+  Type           Offset             VirtAddr           PhysAddr
+                 FileSiz            MemSiz              Flags  Align
+  LOAD           0x0000000000000078 0x0000000000400078 0x0000000000000000
+                 0x0000000000000010 0x0000000000000010  R E    0x200000
+</code></pre>
+<pre><code class="hljs">00000000: 7f45 4c46 0201 0100 0000 0000 0000 0000  .ELF............
+00000010: 0200 3e00 0100 0000 7800 4000 0000 0000  ..&gt;.....x.@.....
+00000020: 4000 0000 0000 0000 0000 0000 0000 0000  @...............
+00000030: 0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........
+00000040: 0100 0000 0500 0000 7800 0000 0000 0000  ........x.......
+00000050: 7800 4000 0000 0000 0000 0000 0000 0000  x.@.............
+00000060: 1000 0000 0000 0000 1000 0000 0000 0000  ................
+00000070: 0000 2000 0000 0000 48c7 c03c 0000 0048  .. .....H..&lt;...H
+00000080: c7c7 2a00 0000 0f05                      ..*.....
+</code></pre>
+<h2 id="结构说明">结构说明</h2>
+<p>这是一个只含三部分的静态 ELF：64 字节 ELF 头、56 字节程序头、16 字节机器码。
+执行时不需要 libc，也不需要动态链接器。</p>
+<h3 id="文件布局">文件布局</h3>
+<table>
+<thead>
+<tr>
+<th>文件偏移</th>
+<th>大小</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x00-0x3f</code></td>
+<td>64</td>
+<td>ELF 头（Elf64_Ehdr）</td>
+</tr>
+<tr>
+<td><code>0x40-0x77</code></td>
+<td>56</td>
+<td>一个程序头（Elf64_Phdr）</td>
+</tr>
+<tr>
+<td><code>0x78-0x87</code></td>
+<td>16</td>
+<td>x86-64 机器码</td>
+</tr>
+</tbody>
+</table>
+<p>整个文件 136 字节。没有节头表，也没有 .text/.data 这些节；节头只服务于链接器和调试器，执行时不需要。</p>
+<h3 id="elf-头">ELF 头</h3>
+<p>00000000: <code>7f45 4c46</code> 02<code>01</code> 01<code>00</code> 0000 0000 0000 0000  .ELF............
+00000010: 0200 3e00 0100 0000 7800 4000 0000 0000  ..&gt;.....x.@.....
+00000020: 4000 0000 0000 0000 0000 0000 0000 0000  @...............
+00000030: 0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........
+00000040: 0100 0000 0500 0000 7800 0000 0000 0000  ........x.......
+00000050: 7800 4000 0000 0000 0000 0000 0000 0000  x.@.............</p>
+<p>e_ident 为 <code>7f 45 4c 46 02 01 01 00</code> 加 8 字节填充：
+magic <code>\x7fELF</code>，<code>EI_CLASS=2</code>（64 位），<code>EI_DATA=1</code>（小端），<code>EI_VERSION=1</code>，<code>EI_OSABI=0</code>（SysV）。</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>e_type</td>
+<td>2</td>
+<td>ET_EXEC，固定地址，不是 PIE（ET_DYN）</td>
+</tr>
+<tr>
+<td>e_machine</td>
+<td>0x3e</td>
+<td>EM_X86_64</td>
+</tr>
+<tr>
+<td>e_entry</td>
+<td>0x400078</td>
+<td>第一条指令的虚拟地址</td>
+</tr>
+<tr>
+<td>e_phoff</td>
+<td>0x40</td>
+<td>程序头表紧跟 ELF 头</td>
+</tr>
+<tr>
+<td>e_shoff</td>
+<td>0</td>
+<td>无节头表</td>
+</tr>
+<tr>
+<td>e_ehsize</td>
+<td>0x40</td>
+<td>头 64 字节</td>
+</tr>
+<tr>
+<td>e_phentsize</td>
+<td>0x38</td>
+<td>每项 56 字节</td>
+</tr>
+<tr>
+<td>e_phnum</td>
+<td>1</td>
+<td>只有一个程序头</td>
+</tr>
+</tbody>
+</table>
+<p>hint: little-edian read:
+78 00 40 00
+^-&gt;   40
+78 00 40 00
+^-&gt;      4000
+78 00 40 00
+^-&gt;         400078
+in this opinion, human write way is strange.
+不会。curl 是字节搬运工，下载内容不做任何端序转换</p>
+<h3 id="程序头pt_load">程序头（PT_LOAD）</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p_type</td>
+<td>1</td>
+<td>PT_LOAD</td>
+</tr>
+<tr>
+<td>p_flags</td>
+<td>5</td>
+<td>PF_R(4) 加 PF_X(1)，可读可执行不可写</td>
+</tr>
+<tr>
+<td>p_offset</td>
+<td>0x78</td>
+<td>段在文件中的起始</td>
+</tr>
+<tr>
+<td>p_vaddr</td>
+<td>0x400078</td>
+<td>段在进程里的起始</td>
+</tr>
+<tr>
+<td>p_paddr</td>
+<td>0</td>
+<td>物理地址，x86-64 用户态不用</td>
+</tr>
+<tr>
+<td>p_filesz</td>
+<td>16</td>
+<td>文件内段长</td>
+</tr>
+<tr>
+<td>p_memsz</td>
+<td>16</td>
+<td>内存内段长，与 filesz 相等，没有需要补零的 BSS</td>
+</tr>
+<tr>
+<td>p_align</td>
+<td>0x200000</td>
+<td>2 MiB，须为 2 的幂且不小于页大小</td>
+</tr>
+</tbody>
+</table>
+<p>入口地址取 0x400078 而不是 0x400000，是为了让 p_vaddr 与 p_offset 对 0x1000 同余：</p>
+<pre><code class="hljs">0x400078 mod 0x1000 = 0x78 = p_offset mod 0x1000
+</code></pre>
+<p>这样文件第 0 页可以整页映射，入口恰好落在文件偏移 0x78，机器码不需要任何重定位。</p>
+<h3 id="内核装载过程">内核装载过程</h3>
+<p>对唯一的 PT_LOAD：</p>
+<pre><code class="hljs">page_vaddr = ELF_PAGESTART(0x400078) = 0x400000
+page_off   = 0x400078 - 0x400000     = 0x78
+mmap_len   = p_filesz + page_off     = 0x10 + 0x78 = 0x88
+mmap_off   = p_offset - page_off     = 0x78 - 0x78 = 0
+</code></pre>
+<p>mmap_len 向上取整到页，内核把文件第 0 页（0x000-0xfff）映射到 0x400000-0x400fff，
+权限为 PROT_READ 加 PROT_EXEC，然后跳转到 e_entry = 0x400078。</p>
+<p>映射位置与文件偏移的对应关系是 vaddr = 0x400000 + 文件偏移，因此 0x400078 正好是文件偏移 0x78。
+文件只有 136 字节，页内 136 字节之后的部分由 mmap 在文件末尾之后自动补零。</p>
+<p>没有 PT_INTERP，所以不依赖 ld.so；没有 PT_DYNAMIC，所以没有重定位表。</p>
+<h3 id="入口的-16-字节">入口的 16 字节</h3>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>字节</th>
+<th>指令</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x400078</td>
+<td>48 c7 c0 3c 00 00 00</td>
+<td>mov rax, 60</td>
+</tr>
+<tr>
+<td>0x40007f</td>
+<td>48 c7 c7 2a 00 00 00</td>
+<td>mov rdi, 42</td>
+</tr>
+<tr>
+<td>0x400086</td>
+<td>0f 05</td>
+<td>syscall</td>
+</tr>
+</tbody>
+</table>
+<p>x86-64 Linux 的 syscall ABI：系统调用号在 rax，第一个参数在 rdi。
+60 是 __NR_exit（单线程进程的 exit），所以这是 exit(42)。
+内核退出只保留状态码低 8 位，shell 看到的 $status 即 42。</p>
+<p>common</p>
+<p>min_elf
+00000060: 1000 0000 0000 0000 1000 0000 0000 0000  ................
+00000070: 0000 2000 0000 0000 48c7 c03c 0000 0048  .. .....H..&lt;...H
+00000080: c7c7 2a00 0000 0f05                      ..*.....</p>
+<p>min_hello
+00000060: 3700 0000 0000 0000 3700 0000 0000 0000  7.......7.......
+00000070: 0000 2000 0000 0000 48c7 c001 0000 0048  .. .....H......H
+00000080: c7c7 0100 0000 488d 3514 0000 0048 c7c2  ......H.5....H..
+00000090: 0e00 0000 0f05 48c7 c03c 0000 0031 ff0f  ......H..&lt;...1..
+000000a0: 0548 656c 6c6f 2c20 776f 726c 6421 0a    .Hello, world!.</p>
+<h2 id="min_hello-与-min_elf-的差异">min_hello 与 min_elf 的差异</h2>
+<p>两者的 ELF 头和程序头布局完全相同：都是 64 字节头加 56 字节程序头，<code>e_entry=0x400078</code>，
+<code>p_offset=0x78</code>，<code>p_vaddr=0x400078</code>，<code>p_flags=5</code>，<code>p_align=0x200000</code>，<code>p_filesz==p_memsz</code>，
+没有 PT_INTERP、PT_DYNAMIC、节头和重定位。唯一变化的头部字段是段长度。</p>
+<table>
+<thead>
+<tr>
+<th>项</th>
+<th>min_elf</th>
+<th>min_hello</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文件大小</td>
+<td>136 字节（0x88）</td>
+<td>175 字节（0xaf）</td>
+</tr>
+<tr>
+<td>p_filesz / p_memsz</td>
+<td>16（0x10）</td>
+<td>55（0x37）</td>
+</tr>
+<tr>
+<td>代码长度</td>
+<td>16 字节，3 条指令</td>
+<td>41 字节，8 条指令</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>无</td>
+<td>14 字节消息，紧跟代码之后</td>
+</tr>
+<tr>
+<td>系统调用</td>
+<td>exit</td>
+<td>write 加 exit</td>
+</tr>
+<tr>
+<td>退出状态</td>
+<td>42</td>
+<td>0</td>
+</tr>
+<tr>
+<td>取地址方式</td>
+<td>只用立即数</td>
+<td>lea rsi, [rip+0x14] 取消息地址</td>
+</tr>
+<tr>
+<td>段权限需求</td>
+<td>只需执行</td>
+<td>需要读权限，write 要从段内取消息</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>无</td>
+<td>stdout 写 14 字节</td>
+</tr>
+</tbody>
+</table>
+<p>文件大小差 39 字节，正好是代码多出的 25 字节（41 - 16）加消息的 14 字节。</p>
+<h3 id="段长度">段长度</h3>
+<pre><code class="hljs">p_filesz = p_memsz = 代码 41 + 消息 14 = 55 = 0x37
+</code></pre>
+<p>消息和代码放在同一个 PT_LOAD 里，没有单独的 .rodata 节。这样映射时执行和读取都走同一页，
+但也意味着该段必须是 <code>PF_R</code> 加 <code>PF_X</code>：<code>min_elf</code> 只需要执行权限，<code>min_hello</code> 的 write
+还要从同一段读取消息，所以两个文件都写了 <code>p_flags=5</code>。</p>
+<h3 id="代码差异">代码差异</h3>
+<p><code>min_elf</code>：</p>
+<pre><code class="hljs">mov rax, 60          ; __NR_exit
+mov rdi, 42
+syscall
+</code></pre>
+<p><code>min_hello</code> 多了 write 三条参数设置和一次系统调用，并在最后用 <code>xor edi, edi</code> 设置退出码 0
+（2 字节，比 <code>mov rdi, 0</code> 的 7 字节短）：</p>
+<pre><code class="hljs">mov rax, 1           ; __NR_write
+mov rdi, 1           ; fd = stdout
+lea rsi, [rip+0x14]  ; 消息地址 0x4000a1
+mov rdx, 14          ; 消息长度
+syscall
+mov rax, 60          ; __NR_exit
+xor edi, edi         ; status 0
+syscall
+</code></pre>
+<p><code>rip+0x14</code> 的来源：<code>lea</code> 位于 <code>0x400086</code>，长度 7 字节，下一条指令在 <code>0x40008d</code>；
+消息在文件偏移 <code>0xa1</code>，对应虚拟地址 <code>0x4000a1</code>：</p>
+<pre><code class="hljs">0x4000a1 - 0x40008d = 0x14
+</code></pre>
+<p>因为 <code>ET_EXEC</code> 固定装载、<code>0x400000 + 文件偏移</code> 就是虚拟地址，这个偏移与映射基址无关，
+写死 <code>0x14</code> 即可。</p>
+<h3 id="行为差异">行为差异</h3>
+<p><code>min_elf</code> 只有一次 exit，除退出码外没有任何可观察行为；<code>min_hello</code> 先做一次 write
+把固定 14 字节写到 fd 1，再以 0 退出。<code>min_hello</code> 不处理 write 的返回值或错误，
+即使 stdout 已关闭，也照样以 0 退出。</p>
+<h3 id="验证">验证</h3>
+<pre><code class="hljs">xxd -g1 min_hello
+readelf -l min_hello
+./min_hello
+echo $status
+</code></pre>
+<p>应看到 LOAD 段 <code>FileSiz 0x37 MemSiz 0x37</code>、文件大小 175 字节、输出 <code>Hello, world!</code>、状态码 0。</p>
+</article>
+<hr class="sep">
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const dark = document.getElementById("hljs-dark");
+  const light = document.getElementById("hljs-light");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (dark && light) {
+      dark.media = theme === "dark" ? "all" : "not all";
+      light.media = theme === "light" ? "all" : "not all";
+    }
+    if (btn) btn.textContent = theme === "dark" ? "[light]" : "[dark]";
+    try { localStorage.setItem("site-theme", theme); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  apply(saved === "dark" || saved === "light" ? saved : root.dataset.theme);
+  btn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>
