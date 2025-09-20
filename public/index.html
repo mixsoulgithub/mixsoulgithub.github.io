@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mixsoul's work</title>
+<link rel="stylesheet" href="/assets/site.css?v=fxfcbolx6fwd">
+</head>
+<body>
+<nav class="nav"><span class="nav-left"><a href="/life/">mixsoul's life</a></span><span class="nav-right"><a href="/search/">[search]</a> <a href="#" id="theme-toggle">[dark]</a></span></nav>
+<hr>
+<main>
+<h1>mixsoul's work</h1><ul class="note-list"><li><a href="/Learning/">Learning</a><ul><li><a href="/Learning/Hand-crafting tiny x86-64 ELF executables/">Hand-crafting tiny x86-64 ELF executables</a></li></ul></li><li><a href="/Projects/">Projects</a><ul><li><a href="https://github.com/mixsoulgithub/graph-tui" target="_blank" rel="noopener">graph-tui</a></li></ul></li></ul>
+</main>
+<hr>
+<footer class="foot">Think, Act, Again. Nothing more.</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const dark = document.getElementById("hljs-dark");
+  const light = document.getElementById("hljs-light");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (dark && light) {
+      dark.media = theme === "dark" ? "all" : "not all";
+      light.media = theme === "light" ? "all" : "not all";
+    }
+    if (btn) btn.textContent = theme === "dark" ? "[light]" : "[dark]";
+    try { localStorage.setItem("site-theme", theme); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  apply(saved === "dark" || saved === "light" ? saved : root.dataset.theme);
+  btn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>

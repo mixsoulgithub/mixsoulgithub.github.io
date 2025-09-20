@@ -1,0 +1,74 @@
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/JetBrainsMono-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/TeXGyrePagella-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url("/assets/fonts/TeXGyrePagella-Bold.woff2") format("woff2");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: italic; font-weight: 400; font-display: swap;
+  src: url("/assets/fonts/TeXGyrePagella-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "TeX Gyre Pagella";
+  font-style: italic; font-weight: 700; font-display: swap;
+  src: url("/assets/fonts/TeXGyrePagella-BoldItalic.woff2") format("woff2");
+}
+
+body {
+  margin: 0; padding: 24px 28px;
+  font-family: "TeX Gyre Pagella", Palatino, "Palatino Linotype", "P052", "Book Antiqua", Georgia, "Noto Serif CJK SC", "Noto Serif", serif;
+  line-height: 1.45;
+}
+@media (max-width: 600px) {
+  body { padding: 8px; }
+}
+.nav, main, .foot, hr { max-width: 860px; margin-left: auto; margin-right: auto; }
+hr { border: 0; border-top: 1px solid #000; }
+a, a:visited { color: #0000ee; }
+.nav {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1em;
+  margin-top: 0; margin-bottom: .5em;
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMonoNL Nerd Font", "Noto Sans Mono CJK SC", monospace;
+}
+.nav-left, .nav-right { display: block; }
+.nav-right { margin-left: auto; text-align: right; }
+.nav .sep { padding: 0 .3em; }
+.foot { margin-top: 2em; font-style: italic; color: gray; }
+.note-list, .note-list ul { list-style: none; }
+.note-list {
+  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", "JetBrainsMonoNL Nerd Font", "Noto Sans Mono CJK SC", monospace;
+  padding-left: 0;
+}
+.note-list ul { padding-left: 2ch; }
+.note-list ul.wide { padding-left: 1em; }
+#query {
+  width: 100%; border: 0; padding: 0; background: transparent;
+  color: inherit; font: inherit; outline: none;
+}
+#query::placeholder { color: inherit; opacity: .5; }
+:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-theme="dark"] body { background: #111; color: #ddd; }
+:root[data-theme="dark"] a, :root[data-theme="dark"] a:visited { color: #8ab4f8; }
+:root[data-theme="dark"] hr { border-top-color: #666; }
+:root[data-theme="dark"] .foot { color: #aaa; }

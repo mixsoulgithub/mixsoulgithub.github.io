@@ -1,0 +1,17 @@
+{
+  "name": "mixsoul-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bun run src/build.ts",
+    "serve": "bun run src/serve.ts",
+    "publish": "bun run build && git add -A && git commit --amend -m \"site snapshot\" && git push --force-with-lease"
+  },
+  "dependencies": {
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "highlight.js": "^11.11.1",
+    "katex": "0.16.47",
+    "markdown-it": "^15.0.2",
+    "markdown-it-footnote": "^4.0.0"
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>search - mixsoul's another world</title>
+<link rel="stylesheet" href="/assets/site.css?v=fxfcbolx6fwd">
+</head>
+<body>
+<nav class="nav"><span class="nav-left"><a href="/">Index</a></span><span class="nav-right"><a href="/search/">[search]</a> <a href="#" id="theme-toggle">[dark]</a></span></nav>
+<hr>
+<main>
+<p><input type="search" id="query" placeholder="search..." autofocus></p>
+<hr>
+<ul id="results" class="note-list"></ul>
+<script>
+(() => {
+  const data = [{"name":"Hand-crafting tiny x86-64 ELF executables","path":"Learning/Hand-crafting tiny x86-64 ELF executables","world":"work","url":"/Learning/Hand-crafting tiny x86-64 ELF executables/"},{"name":"graph-tui","path":"Projects/graph-tui","world":"work","url":"https://github.com/mixsoulgithub/graph-tui"},{"name":"雨","path":"文章/雨","world":"life","url":"/life/文章/雨/"}];
+  const input = document.getElementById("query");
+  const list = document.getElementById("results");
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    list.textContent = "";
+    if (!q) return;
+    for (const item of data) {
+      if (!(item.name + " " + item.path + " " + item.world).toLowerCase().includes(q)) continue;
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = item.url;
+      a.textContent = item.name;
+      a.title = item.world + " / " + item.path;
+      li.append(a);
+      list.append(li);
+    }
+  });
+})();
+</script>
+</main>
+<hr>
+<footer class="foot">Think, Act, Again. Nothing more.</footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const dark = document.getElementById("hljs-dark");
+  const light = document.getElementById("hljs-light");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (dark && light) {
+      dark.media = theme === "dark" ? "all" : "not all";
+      light.media = theme === "light" ? "all" : "not all";
+    }
+    if (btn) btn.textContent = theme === "dark" ? "[light]" : "[dark]";
+    try { localStorage.setItem("site-theme", theme); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  apply(saved === "dark" || saved === "light" ? saved : root.dataset.theme);
+  btn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>
