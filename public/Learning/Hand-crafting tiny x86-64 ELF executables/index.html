@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hand-crafting tiny x86-64 ELF executables</title>
+<link rel="stylesheet" href="/katex/katex.min.css">
+<link rel="stylesheet" href="/assets/hljs-light.css" id="hljs-light" media="all">
+<link rel="stylesheet" href="/assets/hljs-dark.css" id="hljs-dark" media="not all">
+<link rel="stylesheet" href="/assets/article.css?v=3ntbdknt9wt8b">
+</head>
+<body>
+<nav class="nav"><span class="nav-left">Up: <a href="/Learning/">Learning</a> &nbsp; <a href="/">Index</a></span><span class="nav-right"><a href="/search/">[search]</a> <a href="#" id="theme-toggle">[dark]</a></span></nav>
+<hr class="sep">
+<article id="content"><h1 id="hand-crafting-tiny-x86-64-elf-executables">Hand-crafting tiny x86-64 ELF executables</h1>
+<p>Arch: x86_64<br>
+OS: Ubuntu 26.04.1 LTS</p>
+<h2 id="136-byte-elf-that-exits-with-42">136-byte ELF that exits with 42</h2>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;\x7f\x45\x4c\x46\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00\x01\x00\x00\x00\x78\x00\x40\x00\x00\x00\x00\x00\x40\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x40\x00\x38\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x05\x00\x00\x00\x78\x00\x00\x00\x00\x00\x00\x00\x78\x00\x40\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x10\x00\x00\x00\x00\x00\x00\x00\x00\x00\x20\x00\x00\x00\x00\x00\x48\xc7\xc0\x3c\x00\x00\x00\x48\xc7\xc7\x2a\x00\x00\x00\x0f\x05&#x27;</span> &gt; min_elf
+<span class="hljs-built_in">chmod</span> +x min_elf &amp;&amp; ./min_elf 
+<span class="hljs-built_in">echo</span> <span class="hljs-variable">$status</span> <span class="hljs-comment"># fish</span>
+<span class="hljs-built_in">echo</span> $? <span class="hljs-comment"># bash/zsh</span>
+</code></pre>
+<p>Use <code>xxd min_elf</code> to see the bytes.</p>
+<pre><code class="hljs">00000000: 7f45 4c46 0201 0100 0000 0000 0000 0000  .ELF............
+00000010: 0200 3e00 0100 0000 7800 4000 0000 0000  ..&gt;.....x.@.....
+00000020: 4000 0000 0000 0000 0000 0000 0000 0000  @...............
+00000030: 0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........
+00000040: 0100 0000 0500 0000 7800 0000 0000 0000  ........x.......
+00000050: 7800 4000 0000 0000 0000 0000 0000 0000  x.@.............
+00000060: 1000 0000 0000 0000 1000 0000 0000 0000  ................
+00000070: 0000 2000 0000 0000 48c7 c03c 0000 0048  .. .....H..&lt;...H
+00000080: c7c7 2a00 0000 0f05                      ..*.....
+</code></pre>
+<p>It has three parts:
+First, the ELF header, <code>Elf64_Ehdr</code>, is defined in <code>/usr/include/elf.h</code>, with comments explaining the fields.</p>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">7f45 4c46</span> <span style="background:hsla(35,75%,50%,.22)">02</span> <span style="background:hsla(55,70%,45%,.22)">01</span> <span style="background:hsla(110,60%,45%,.20)">01</span> <span style="background:hsla(170,60%,40%,.20)">00</span> <span style="background:hsla(210,70%,55%,.20)">00</span> <span style="background:hsla(260,65%,60%,.20)">00 0000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">\x7fELF, the magic number of ELF file</span>  <span style="background:hsla(35,75%,50%,.22)">64-bit objects</span>  <span style="background:hsla(55,70%,45%,.22)">2's complement, little endian</span>
+<span style="background:hsla(110,60%,45%,.20)">e_version, Current version</span>  <span style="background:hsla(170,60%,40%,.20)">OS ABI identification=UNIX System V ABI</span>  <span style="background:hsla(210,70%,55%,.20)">ABI version</span>  <span style="background:hsla(260,65%,60%,.20)">padding bytes</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">0200</span> <span style="background:hsla(35,75%,50%,.22)">3e00</span> <span style="background:hsla(55,70%,45%,.22)">0100 0000</span> <span style="background:hsla(110,60%,45%,.20)">7800 4000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">e_type=Executable file</span>  <span style="background:hsla(35,75%,50%,.22)">e_machine=AMD x86-64 architecture</span>  <span style="background:hsla(55,70%,45%,.22)">e_version</span>
+<span style="background:hsla(110,60%,45%,.20)">e_entry,Entry point virtual address</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">4000 0000 0000 0000</span> <span style="background:hsla(35,75%,50%,.22)">0000 0000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">e_phoff,Program header table file offset</span>  <span style="background:hsla(35,75%,50%,.22)">e_shoff,Section header table file offset</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">0000 0000</span> <span style="background:hsla(35,75%,50%,.22)">4000</span> <span style="background:hsla(55,70%,45%,.22)">3800</span> <span style="background:hsla(110,60%,45%,.20)">0100</span> <span style="background:hsla(170,60%,40%,.20)">0000</span> <span style="background:hsla(210,70%,55%,.20)">0000</span> <span style="background:hsla(260,65%,60%,.20)">0000</span>
+<span style="background:hsla(0,70%,50%,.20)">e_flags, in x86 is 0</span>  <span style="background:hsla(35,75%,50%,.22)">e_ehsize, ELF header size 0x40, thus 64 bytes</span>
+<span style="background:hsla(55,70%,45%,.22)">e_phentsize, program header table entry size, 0x38, thus 56bytes</span>
+<span style="background:hsla(110,60%,45%,.20)">e_phnum, program header table entry count. thus, segment nums is 1</span>
+<span style="background:hsla(170,60%,40%,.20)">e_shentsize,section header table entry size</span>  <span style="background:hsla(210,70%,55%,.20)">e_shnum, section header table entry count</span>
+<span style="background:hsla(260,65%,60%,.20)">e_shstrndx,section header string table index</span>
+</code></pre>
+<p>Second, the program header, <code>Elf64_Phdr</code>, is also defined in <code>/usr/include/elf.h</code>.</p>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">0100 0000</span> <span style="background:hsla(35,75%,50%,.22)">0500 0000</span> <span style="background:hsla(55,70%,45%,.22)">7800 0000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">segment type, p_type=Loadable program segment</span>  <span style="background:hsla(35,75%,50%,.22)">segment flags, p_flags=readable and executable</span>
+<span style="background:hsla(55,70%,45%,.22)">p_offset, segment offset in file</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">7800 4000 0000 0000</span> <span style="background:hsla(35,75%,50%,.22)">0000 0000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">p_vaddr,segment virtual address</span>  <span style="background:hsla(35,75%,50%,.22)">p_paddr,segment physical address</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">1000 0000 0000 0000</span> <span style="background:hsla(35,75%,50%,.22)">1000 0000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">p_filesz, segment size in file</span>  <span style="background:hsla(35,75%,50%,.22)">p_memsz, segment size in memory</span>
+</code></pre>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">0000 2000 0000 0000</span>
+<span style="background:hsla(0,70%,50%,.20)">p_align, segment align</span>
+</code></pre>
+<p>Finally, the machine code:</p>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c0</span> <span style="background:hsla(110,60%,45%,.20)">3c 00 00 00</span>  mov rax, 60
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode (C7 /0)</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (reg=/0, r/m=000 RAX)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 60</span>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c7</span> <span style="background:hsla(110,60%,45%,.20)">2a 00 00 00</span>  mov rdi, 42
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode (C7 /0)</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (reg=/0, r/m=111 RDI)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 42</span>
+<span style="background:hsla(0,70%,50%,.20)">0f 05</span>  syscall
+<span style="background:hsla(0,70%,50%,.20)">opcode, no operands</span>
+</code></pre>
+<p>REX.W makes the operand 64-bit. In ModRM, the r/m field selects the register: <code>000</code> is RAX, <code>111</code> is RDI
+(the c0/c7 bytes are <code>11 000 000</code> and <code>11 000 111</code>). With REX.W, <code>C7 /0 id</code> sign-extends the imm32 to 64 bits.</p>
+<p>In the x86-64 Linux syscall ABI, the syscall number is in rax and the first argument is in rdi.
+60 is <code>__NR_exit</code> (the single-thread exit syscall), so this exits with status 42.
+Use <code>echo $?</code> in bash/zsh and <code>echo $status</code> in fish to see the last process exit code.</p>
+<h2 id="smaller">Smaller?</h2>
+<p>You can't just put a <code>nop</code> in machine code: the PC keeps reading instructions after it, which causes a SIGSEGV.</p>
+<h2 id="120-byte-elf-that-exits-with-0">120-byte ELF that exits with 0</h2>
+<p><code>b0 3c 0f 05</code> is <code>mov al, 60</code> (2 bytes) followed by <code>syscall</code> (2 bytes). Linux zeroes the general registers on exec, so <code>mov al, 60</code> sets rax to 60 while rdi is already 0; <code>syscall</code> then does <code>exit(0)</code>. Put those four bytes into the reserved <code>e_ident[9..12]</code> (EI_PAD), and set <code>e_entry = 0x400009</code>, <code>p_offset = 0</code>, <code>p_vaddr = 0x400000</code>, <code>p_filesz = p_memsz = 0x10</code>. The file is just the ELF header and the program header, 120 bytes, with no trailing code.</p>
+<pre><code>
+offset    min_elf (136 bytes)                                           120-byte exit(0)
+00000000  7f45 4c46 0201 0100 00<span style="background:rgba(248,81,73,.18)">00 0000 00</span>00 0000  .ELF.....<span style="background:rgba(248,81,73,.18)">....</span>...  |  7f45 4c46 0201 0100 00<span style="background:rgba(63,185,80,.18)">b0 3c0f 05</span>00 0000  .ELF.....<span style="background:rgba(63,185,80,.18)">.&lt;..</span>...
+00000010  0200 3e00 0100 0000 <span style="background:rgba(248,81,73,.18)">78</span>00 4000 0000 0000  ..&gt;.....<span style="background:rgba(248,81,73,.18)">x</span>.@.....  |  0200 3e00 0100 0000 <span style="background:rgba(63,185,80,.18)">09</span>00 4000 0000 0000  ..&gt;.....<span style="background:rgba(63,185,80,.18)">.</span>.@.....
+00000020  4000 0000 0000 0000 0000 0000 0000 0000  @...............  |  4000 0000 0000 0000 0000 0000 0000 0000  @...............
+00000030  0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........  |  0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........
+00000040  0100 0000 0500 0000 <span style="background:rgba(248,81,73,.18)">78</span>00 0000 0000 0000  ........<span style="background:rgba(248,81,73,.18)">x</span>.......  |  0100 0000 0500 0000 <span style="background:rgba(63,185,80,.18)">00</span>00 0000 0000 0000  ........<span style="background:rgba(63,185,80,.18)">.</span>.......
+00000050  <span style="background:rgba(248,81,73,.18)">78</span>00 4000 0000 0000 0000 0000 0000 0000  <span style="background:rgba(248,81,73,.18)">x</span>.@.............  |  <span style="background:rgba(63,185,80,.18)">00</span>00 4000 0000 0000 0000 0000 0000 0000  <span style="background:rgba(63,185,80,.18)">.</span>.@.............
+00000060  1000 0000 0000 0000 1000 0000 0000 0000  ................  |  1000 0000 0000 0000 1000 0000 0000 0000  ................
+00000070  0000 2000 0000 0000 <span style="background:rgba(248,81,73,.18)">48c7 c03c 0000 0048</span>  .. .....<span style="background:rgba(248,81,73,.18)">H..&lt;...H</span>  |  0000 2000 0000 0000                      .. .....        
+00000080  <span style="background:rgba(248,81,73,.18)">c7c7 2a00 0000 0f05</span>                      <span style="background:rgba(248,81,73,.18)">..*.....</span>          |                                                           
+</code></pre>
+<p>Running it yields status 0. Note that this is nonstandard: the ELF spec requires EI_PAD to be zero, and the code relies on zeroed registers at process entry. Linux ignores both, so it executes.
+<code>p_filesz</code> and <code>p_memsz</code> can even be <code>0x01</code>, because the kernel rounds the mapping up to whole pages; <code>b0 3c 0f 05</code> will still be executed.</p>
+<h2 id="175-byte-elf-that-says-hello-world">175-byte ELF that says &quot;Hello, world!&quot;</h2>
+<pre><code>
+offset    min_elf (136 bytes)                                           min_hello (175 bytes)
+00000000  7f45 4c46 0201 0100 0000 0000 0000 0000  .ELF............  |  7f45 4c46 0201 0100 0000 0000 0000 0000  .ELF............
+00000010  0200 3e00 0100 0000 7800 4000 0000 0000  ..&gt;.....x.@.....  |  0200 3e00 0100 0000 7800 4000 0000 0000  ..&gt;.....x.@.....
+00000020  4000 0000 0000 0000 0000 0000 0000 0000  @...............  |  4000 0000 0000 0000 0000 0000 0000 0000  @...............
+00000030  0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........  |  0000 0000 4000 3800 0100 0000 0000 0000  ....@.8.........
+00000040  0100 0000 0500 0000 7800 0000 0000 0000  ........x.......  |  0100 0000 0500 0000 7800 0000 0000 0000  ........x.......
+00000050  7800 4000 0000 0000 0000 0000 0000 0000  x.@.............  |  7800 4000 0000 0000 0000 0000 0000 0000  x.@.............
+00000060  <span style="background:rgba(248,81,73,.18)">10</span>00 0000 0000 0000 <span style="background:rgba(248,81,73,.18)">10</span>00 0000 0000 0000  <span style="background:rgba(248,81,73,.18)">.</span>.......<span style="background:rgba(248,81,73,.18)">.</span>.......  |  <span style="background:rgba(63,185,80,.18)">37</span>00 0000 0000 0000 <span style="background:rgba(63,185,80,.18)">37</span>00 0000 0000 0000  <span style="background:rgba(63,185,80,.18)">7</span>.......<span style="background:rgba(63,185,80,.18)">7</span>.......
+00000070  0000 2000 0000 0000 48c7 c0<span style="background:rgba(248,81,73,.18)">3c</span> 0000 0048  .. .....H..<span style="background:rgba(248,81,73,.18)">&lt;</span>...H  |  0000 2000 0000 0000 48c7 c0<span style="background:rgba(63,185,80,.18)">01</span> 0000 0048  .. .....H..<span style="background:rgba(63,185,80,.18)">.</span>...H
+00000080  c7c7 <span style="background:rgba(248,81,73,.18)">2a</span>00 0000 <span style="background:rgba(248,81,73,.18)">0f05</span>                      ..<span style="background:rgba(248,81,73,.18)">*</span>...<span style="background:rgba(248,81,73,.18)">..</span>          |  c7c7 <span style="background:rgba(63,185,80,.18)">01</span>00 0000 <span style="background:rgba(63,185,80,.18)">488d 3514 0000 0048 c7c2</span>  ..<span style="background:rgba(63,185,80,.18)">.</span>...<span style="background:rgba(63,185,80,.18)">H.5....H..</span>
+00000090                                                             |  <span style="background:rgba(63,185,80,.18)">0e00 0000 0f05 48c7 c03c 0000 0031 ff0f</span>  <span style="background:rgba(63,185,80,.18)">......H..&lt;...1..</span>
+000000a0                                                             |  <span style="background:rgba(63,185,80,.18)">0548 656c 6c6f 2c20 776f 726c 6421 0a</span>    <span style="background:rgba(63,185,80,.18)">.Hello, world!.</span> 
+</code></pre>
+<p>The code runs from file offset <code>0x78</code> (vaddr <code>0x400078</code>) to <code>0xa0</code>; &quot;Hello, world!&quot; follows at <code>0xa1</code>.</p>
+<pre><code>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c0</span> <span style="background:hsla(110,60%,45%,.20)">01 00 00 00</span>  mov rax, 1
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode C7 /0</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (r/m=RAX)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 1</span>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c7</span> <span style="background:hsla(110,60%,45%,.20)">01 00 00 00</span>  mov rdi, 1
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode C7 /0</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (r/m=RDI)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 1</span>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">8d</span> <span style="background:hsla(55,70%,45%,.22)">35</span> <span style="background:hsla(110,60%,45%,.20)">14 00 00 00</span>  lea rsi, [rip+0x14]
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (reg=RSI, mod=00 r/m=101 = RIP-relative)</span>  <span style="background:hsla(110,60%,45%,.20)">disp32 = 0x14</span>
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c2</span> <span style="background:hsla(110,60%,45%,.20)">0e 00 00 00</span>  mov rdx, 14
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode C7 /0</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (r/m=RDX)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 14</span>
+<span style="background:hsla(0,70%,50%,.20)">0f 05</span>  syscall
+<span style="background:hsla(0,70%,50%,.20)">48</span> <span style="background:hsla(35,75%,50%,.22)">c7</span> <span style="background:hsla(55,70%,45%,.22)">c0</span> <span style="background:hsla(110,60%,45%,.20)">3c 00 00 00</span>  mov rax, 60
+<span style="background:hsla(0,70%,50%,.20)">REX.W</span>  <span style="background:hsla(35,75%,50%,.22)">opcode C7 /0</span>  <span style="background:hsla(55,70%,45%,.22)">ModRM (r/m=RAX)</span>  <span style="background:hsla(110,60%,45%,.20)">imm32 = 60</span>
+<span style="background:hsla(0,70%,50%,.20)">31</span> <span style="background:hsla(35,75%,50%,.22)">ff</span>  xor edi, edi
+<span style="background:hsla(0,70%,50%,.20)">opcode</span>  <span style="background:hsla(35,75%,50%,.22)">ModRM (reg=EDI, r/m=EDI)</span>
+<span style="background:hsla(0,70%,50%,.20)">0f 05</span>  syscall
+</code></pre>
+<p><code>lea</code> computes <code>0x4000a1 - 0x40008d = 0x14</code>, so RSI points at &quot;Hello, world!&quot;. The first syscall is
+<code>write(1, msg, 14)</code>; the second is <code>exit(0)</code> because xor clears RDI.</p>
+<p>This is just the command to copy.</p>
+<pre><code class="hljs language-bash"><span class="hljs-built_in">printf</span> <span class="hljs-string">&#x27;\x7f\x45\x4c\x46\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00\x3e\x00\x01\x00\x00\x00\x78\x00\x40\x00\x00\x00\x00\x00\x40\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x40\x00\x38\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x05\x00\x00\x00\x78\x00\x00\x00\x00\x00\x00\x00\x78\x00\x40\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x37\x00\x00\x00\x00\x00\x00\x00\x37\x00\x00\x00\x00\x00\x00\x00\x00\x00\x20\x00\x00\x00\x00\x00\x48\xc7\xc0\x01\x00\x00\x00\x48\xc7\xc7\x01\x00\x00\x00\x48\x8d\x35\x14\x00\x00\x00\x48\xc7\xc2\x0e\x00\x00\x00\x0f\x05\x48\xc7\xc0\x3c\x00\x00\x00\x31\xff\x0f\x05\x48\x65\x6c\x6c\x6f\x2c\x20\x77\x6f\x72\x6c\x64\x21\x0a&#x27;</span> &gt; min_hello
+</code></pre>
+</article>
+<hr class="sep">
+<script>
+(() => {
+  const root = document.documentElement;
+  const btn = document.getElementById("theme-toggle");
+  const dark = document.getElementById("hljs-dark");
+  const light = document.getElementById("hljs-light");
+  const apply = (theme) => {
+    root.dataset.theme = theme;
+    if (dark && light) {
+      dark.media = theme === "dark" ? "all" : "not all";
+      light.media = theme === "light" ? "all" : "not all";
+    }
+    if (btn) btn.textContent = theme === "dark" ? "[light]" : "[dark]";
+    try { localStorage.setItem("site-theme", theme); } catch {}
+  };
+  let saved = null;
+  try { saved = localStorage.getItem("site-theme"); } catch {}
+  apply(saved === "dark" || saved === "light" ? saved : root.dataset.theme);
+  btn?.addEventListener("click", (event) => {
+    event.preventDefault();
+    apply(root.dataset.theme === "dark" ? "light" : "dark");
+  });
+})();
+</script>
+</body>
+</html>

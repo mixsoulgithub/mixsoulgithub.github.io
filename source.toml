@@ -1,0 +1,16 @@
+# 顶层表是一个 world; 第一个表是首页 (/), 其余挂在 /<表名>/.
+# 表内每条映射是一页; key 是 URL 路径, value 是绝对路径或 http(s) URL.
+# http(s) URL 以 .md/.markdown 结尾时抓取正文; 否则作为外链, 不生成页面.
+# key 以 / 结尾时, 最后一段自动取 md 文件名.
+# 资源约定: md 引用的图片/音视频等必须放在 md 同目录的 assets/ 下, 并使用 assets/... 相对路径.
+
+[site]
+title = "mixsoul's another world"
+theme = "light"
+
+[work]
+"Learning/Hand-crafting tiny x86-64 ELF executables"="~/projects/mycpp/elf/minelf/README.md"
+"Projects/graph-tui"="https://github.com/mixsoulgithub/graph-tui"
+
+[life]
+"文章/" = "~/projects/mobilenote/articles/雨.md"
